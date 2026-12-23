@@ -71,8 +71,6 @@
             >;
         };
 
-        // Left: tab, window/tab switching, one-shot mods, workspaces, browser back/fwd, media.
-        // Right: arrows, home/end, page up/down, delete/backspace/enter.
         nav_layer {
             bindings = <
     &kp TAB        &kp LA(TAB)    &kp LC(LS(TAB))  &kp LC(TAB)   &kp C_VOL_UP        &none        &kp HOME     &kp UP     &kp END    &kp DEL
@@ -91,7 +89,6 @@
             >;
         };
 
-        // Hold NAV + SYM together.
         num_layer {
             bindings = <
     &kp N7    &kp N5    &kp N3     &kp N1     &kp N9            &kp N8   &kp N0     &kp N2     &kp N4    &kp N6
@@ -101,10 +98,9 @@
             >;
         };
 
-        // Hold NAV, then hold the "." key position.
         adjust_layer {
             bindings = <
-    &bt BT_CLR  &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &none         &none  &none  &none  &none  &bootloader
+    &bt BT_CLR  &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bootloader   &none  &none  &none  &none  &bootloader
     &none       &none         &none         &none         &none         &none  &none  &none  &none  &none
     &none       &none         &none         &none         &none         &none  &none  &none  &none  &sys_reset
                                             &trans        &trans        &trans &trans
