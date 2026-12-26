@@ -3,13 +3,16 @@
  *
  * SPDX-License-Identifier: MIT
  *
- * Callum's layout (github.com/callum-oakley/qmk_firmware, users/callum),
- * ported to ZMK on a Colemak-DH base. Differences from the original:
- *   - Thumbs are SPACE / NAV / SYM / SHIFT (Callum: NAV / SHIFT / SPACE / SYM).
- *     Backspace lives on NAV (O position), as in Callum's original.
- *   - One-shot mod order kept as GUI ALT CTRL SHIFT (pinky -> index).
- *   - macOS shortcuts swapped for Linux / niri equivalents on the nav layer.
- *   - Bluetooth + bootloader live on a separate adjust layer (NAV + hold the "." key).
+ * Colemak-DH Seniply (stevep99.github.io/seniply), US variant, ported to ZMK
+ * from the 34-key diagrams and the QMK/KMonad files.
+ *   - Thumbs: EXT / SHIFT / SPACE / SYM.
+ *   - EXT + SYM = FUN. SYM, then SHIFT = NUM (SHIFT first gives shifted symbols).
+ *   - Left home row on every layer but base: one-shot ALT GUI SHIFT CTRL.
+ * Additions to Seniply:
+ *   - Bluetooth + bootloader adjust layer (EXT + hold the "." key; tap is Menu).
+ *     T on that layer unlocks ZMK Studio, which the KeyPeek overlay needs.
+ *   - Esc / Tab / Enter combos.
+ *   - The @L0 / @L1 base layout switches on FUN are unused.
  */
 
 #include <behaviors.dtsi>
@@ -17,10 +20,11 @@
 #include <dt-bindings/zmk/bt.h>
 
 #define DEF 0
-#define NAV 1
+#define EXT 1
 #define SYM 2
 #define NUM 3
-#define ADJ 4
+#define FUN 4
+#define ADJ 5
 
 &sk {
     release-after-ms = <2000>;
@@ -53,9 +57,9 @@
     conditional_layers {
         compatible = "zmk,conditional-layers";
 
-        tri_layer {
-            if-layers = <NAV SYM>;
-            then-layer = <NUM>;
+        fun_layer {
+            if-layers = <EXT SYM>;
+            then-layer = <FUN>;
         };
     };
 
@@ -66,42 +70,52 @@
             bindings = <
     &kp Q  &kp W  &kp F  &kp P  &kp B        &kp J  &kp L  &kp U      &kp Y    &kp SQT
     &kp A  &kp R  &kp S  &kp T  &kp G        &kp M  &kp N  &kp E      &kp I    &kp O
-    &kp Z  &kp X  &kp C  &kp D  &kp V        &kp K  &kp H  &kp COMMA  &kp DOT  &kp SEMI
-                        &kp SPACE  &mo NAV   &mo SYM  &kp LSHFT
+    &kp Z  &kp X  &kp C  &kp D  &kp V        &kp K  &kp H  &kp COMMA  &kp DOT  &kp FSLH
+                  &mo EXT  &kp LSHFT        &kp SPACE  &mo SYM
             >;
         };
 
-        nav_layer {
+        extend_layer {
             bindings = <
-    &kp TAB        &kp LA(TAB)    &kp LC(LS(TAB))  &kp LC(TAB)   &kp C_VOL_UP        &none        &kp HOME     &kp UP     &kp END    &kp DEL
-    &sk LGUI       &sk LALT       &sk LCTRL        &sk LSHFT     &kp C_VOL_DN        &caps_word   &kp LEFT     &kp DOWN   &kp RIGHT  &kp BSPC
-    &kp LG(PG_UP)  &kp LG(PG_DN)  &kp LA(LEFT)     &kp LA(RIGHT) &kp C_PP            &none        &kp PG_DN    &kp PG_UP  &mo ADJ    &kp ENTER
-                                                   &trans        &trans              &trans       &trans
+    &kp ESC    &kp LA(LEFT)  &kp LC(F)  &kp LA(RIGHT)  &kp INS          &kp PG_UP  &kp HOME  &kp UP    &kp END         &kp CAPS
+    &sk LALT   &sk LGUI      &sk LSHFT  &sk LCTRL      &sk RALT         &kp PG_DN  &kp LEFT  &kp DOWN  &kp RIGHT       &kp DEL
+    &kp LC(Z)  &kp LC(X)     &kp LC(C)  &kp LGUI       &kp LC(V)        &kp ENTER  &kp BSPC  &kp TAB   &lt ADJ K_APP   &kp PSCRN
+                                        &trans         &trans           &kp ENTER  &trans
             >;
         };
 
-        sym_layer {
+        symbol_layer {
             bindings = <
-    &kp ESC    &kp LBKT   &kp LBRC   &kp LPAR   &kp TILDE         &kp CARET  &kp RPAR   &kp RBRC   &kp RBKT   &kp GRAVE
-    &kp MINUS  &kp ASTRK  &kp EQUAL  &kp UNDER  &kp DOLLAR        &kp HASH   &sk RSHFT  &sk RCTRL  &sk RALT   &sk RGUI
-    &kp PLUS   &kp PIPE   &kp AT     &kp FSLH   &kp PRCNT         &none      &kp BSLH   &kp AMPS   &kp QMARK  &kp EXCL
-                                     &trans     &trans            &trans     &trans
+    &kp EXCL  &kp AT    &kp HASH   &kp DLLR   &kp PRCNT        &kp EQUAL  &kp GRAVE  &kp COLON  &kp SEMI  &kp PLUS
+    &sk LALT  &sk LGUI  &sk LSHFT  &sk LCTRL  &kp CARET        &kp ASTRK  &kp LPAR   &kp LBRC   &kp LBKT  &kp MINUS
+    &none     &none     &kp BSLH   &kp PIPE   &kp AMPS         &kp TILDE  &kp RPAR   &kp RBRC   &kp RBKT  &kp UNDER
+                                   &trans     &mo NUM          &trans     &trans
             >;
         };
 
-        num_layer {
+        number_layer {
             bindings = <
-    &kp N7    &kp N5    &kp N3     &kp N1     &kp N9            &kp N8   &kp N0     &kp N2     &kp N4    &kp N6
-    &sk LGUI  &sk LALT  &sk LCTRL  &sk LSHFT  &kp F11           &kp F10  &sk RSHFT  &sk RCTRL  &sk RALT  &sk RGUI
-    &kp F7    &kp F5    &kp F3     &kp F1     &kp F9            &kp F8   &kp F12    &kp F2     &kp F4    &kp F6
-                                   &trans     &trans            &trans   &trans
+    &none     &none      &none      &none      &kp KP_NUM        &kp EQUAL  &kp N7  &kp N8  &kp N9  &kp PLUS
+    &sk LALT  &sk LGUI   &sk LSHFT  &sk LCTRL  &sk RALT          &kp ASTRK  &kp N4  &kp N5  &kp N6  &kp MINUS
+    &none     &kp K_APP  &kp TAB    &kp BSPC   &kp ENTER         &kp N0     &kp N1  &kp N2  &kp N3  &kp FSLH
+                                    &trans     &trans            &trans     &trans
+            >;
+        };
+
+        // SHIFT is explicit here: &trans would hit SYM's &mo NUM underneath.
+        function_layer {
+            bindings = <
+    &kp C_STOP  &kp C_PREV    &kp C_PP       &kp C_NEXT    &kp C_BRI_UP          &kp F12    &kp F7  &kp F8  &kp F9  &kp SLCK
+    &sk LALT    &sk LGUI      &sk LSHFT      &sk LCTRL     &kp C_BRI_DN          &kp F11    &kp F4  &kp F5  &kp F6  &none
+    &kp C_MUTE  &kp C_VOL_DN  &kp LC(LS(C))  &kp C_VOL_UP  &kp LC(LS(V))         &kp F10    &kp F1  &kp F2  &kp F3  &none
+                                             &trans        &kp LSHFT             &kp ENTER  &trans
             >;
         };
 
         adjust_layer {
             bindings = <
     &bt BT_CLR  &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bootloader   &none  &none  &none  &none  &bootloader
-    &none       &none         &none         &none         &none         &none  &none  &none  &none  &none
+    &none       &none         &none         &studio_unlock  &none       &none  &none  &none  &none  &none
     &none       &none         &none         &none         &none         &none  &none  &none  &none  &sys_reset
                                             &trans        &trans        &trans &trans
             >;
