@@ -4,11 +4,22 @@ manifest:
   remotes:
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
+    - name: zzeneg
+      url-base: https://github.com/zzeneg
+    - name: srwi
+      url-base: https://github.com/srwi
     # Additional modules containing boards/shields/custom code can be listed here as well
     # See https://docs.zephyrproject.org/3.2.0/develop/west/manifest.html#projects
   projects:
     - name: zmk
       remote: zmkfirmware
       import: app/west.yml
+    # Both are for the KeyPeek on-screen layer overlay (github.com/srwi/keypeek).
+    - name: zmk-raw-hid
+      remote: zzeneg
+      revision: 6a37765dfab6197292e7a9f47305dcf87386d56a
+    - name: zmk-keypeek-layer-notifier
+      remote: srwi
+      revision: 23a9e46287e083a66d1d6f1939f68efb1f0f5295
   self:
     path: config
